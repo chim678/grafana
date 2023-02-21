@@ -4,6 +4,7 @@ import React from 'react';
 import { renderRuleEditor, ui } from 'test/helpers/alertingRuleEditor';
 import { byRole, byText } from 'testing-library-selector';
 
+import { DataSourceApi, PluginMeta } from '@grafana/data';
 import { setDataSourceSrv } from '@grafana/runtime';
 import { contextSrv } from 'app/core/services/context_srv';
 import { PromApiFeatures, PromApplication } from 'app/types/unified-alerting-dto';
@@ -160,7 +161,12 @@ describe('RuleEditor cloud: checking editable data sources', () => {
     });
 
     const dsServer = new MockDataSourceSrv(dataSources);
-    jest.spyOn(dsServer, 'get').mockResolvedValue({ id: 1, name: 'prometheus', meta: {} });
+    const dataSource: DataSourceApi = {
+      meta: { alerting: true } as unknown as PluginMeta,
+      name: 'some name',
+      uid: 'some uid',
+    } as unknown as DataSourceApi;
+    jest.spyOn(dsServer, 'get').mockResolvedValue(dataSource);
 
     setDataSourceSrv(dsServer);
     mocks.getAllDataSources.mockReturnValue(Object.values(dataSources));

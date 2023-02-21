@@ -5,6 +5,7 @@ import { renderRuleEditor, ui } from 'test/helpers/alertingRuleEditor';
 import { clickSelectOption } from 'test/helpers/selectOptionInTest';
 import { byRole } from 'testing-library-selector';
 
+import { DataSourceApi, PluginMeta } from '@grafana/data';
 import { setDataSourceSrv } from '@grafana/runtime';
 import { contextSrv } from 'app/core/services/context_srv';
 import { PromApplication } from 'app/types/unified-alerting-dto';
@@ -80,7 +81,12 @@ describe('RuleEditor cloud', () => {
       ),
     };
     const dsServer = new MockDataSourceSrv(dataSources);
-    jest.spyOn(dsServer, 'get').mockResolvedValue({ id: 1, name: 'prometheus', meta: {} });
+    const dataSource: DataSourceApi = {
+      meta: { alerting: true } as unknown as PluginMeta,
+      name: 'some name',
+      uid: 'some uid',
+    } as unknown as DataSourceApi;
+    jest.spyOn(dsServer, 'get').mockResolvedValue(dataSource);
 
     setDataSourceSrv(dsServer);
     mocks.getAllDataSources.mockReturnValue(Object.values(dataSources));
